@@ -1,14 +1,7 @@
-﻿<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>404 Not Found</title>
-    <style>body{font-family:Arial,sans-serif;margin:24px;color:#222} .muted{color:#666}</style>
-</head>
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>404 Not Found</title></head>
 <body>
-    <h1>404 Not Found</h1>
-    <p><?php echo isset($error_message) ? htmlspecialchars($error_message) : 'The requested page could not be found.'; ?></p>
-    <p class="muted"><a href="<?php echo escape($base_url); ?>/">Return home</a></p>
-</body>
-</html>
-
+<h1>404 Not Found</h1>
+<p><?php echo isset($error_message) ? htmlspecialchars($error_message, ENT_QUOTES) : 'The requested page could not be found.'; ?></p>
+<p><a href="<?php echo function_exists('url') ? htmlspecialchars(url('/'), ENT_QUOTES) : '/'; ?>">Home</a></p>
+</body></html>

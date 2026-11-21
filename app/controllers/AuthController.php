@@ -1,0 +1,61 @@
+<?php
+class AuthController extends AppController
+{
+    function login()
+    {
+        if (auth_check()) {
+            redirect(route('home'));
+            return;
+        }
+
+        $errs = errors();
+        session()->clearErrors();
+        $oldUname = old('uname', '');
+        session()->clearOld();
+
+        $data = array(
+            'title' => 'Login',
+            'login_error' => session()->getFlash('login_error', null),
+            'errors' => $errs,
+            'old_uname' => $oldUname,
+        );
+        view('auth/login', $data);
+    }
+
+    function authenticate()
+    {
+        $form = $this->request->only(array('uname', 'passwd'));
+        $form['uname'] = trim((string)(isset($form['uname']) ? $form['uname'] : ''));
+
+        $errs = validate($form, array(
+            'uname' => 'required',
+            'passwd' => 'required',
+        ));
+        if (count($errs) > 0) {
+            with_input(array('uname' => $form['uname']));
+            with_errors($errs);
+            session()->flash('login_error', 'Please fill in all fields.');
+            redirect(route('login'));
+            return;
+        }
+
+        $user = model('User')->verifyCredentials($form['uname'], $form['passwd']);
+        if ($user) {
+            session_regen(true);
+            session_set('user_id', isset($user['user_id']) ? $user['user_id'] : null);
+            session_set('uname', isset($user['uname']) ? $user['uname'] : $form['uname']);
+            redirect(route('home'));
+            return;
+        }
+
+        with_input(array('uname' => $form['uname']));
+        session()->flash('login_error', 'Invalid username or password.');
+        redirect(route('login'));
+    }
+
+    function logout()
+    {
+        session_destroy_safe();
+        redirect(route('login'));
+    }
+}
