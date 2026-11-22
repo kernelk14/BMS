@@ -118,10 +118,84 @@
         </div>
 
         <h2 class="h5">Family Members</h2>
-        <p class="text-muted">Choose which family each member belongs to. Add one row per member.</p>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h3 class="h6 mb-3">Register a family member</h3>
+                <div class="row g-2">
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">Family No.</label>
+                        <select id="m_family" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">Relationship</label>
+                        <select id="m_relationship" class="form-select form-select-sm">
+                            <option value="">Select</option>
+                            <option value="Husband">Husband</option>
+                            <option value="Wife">Wife</option>
+                            <option value="Child">Child</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 col-sm-4">
+                        <label class="form-label mb-1">Name</label>
+                        <input id="m_name" class="form-control form-control-sm" type="text">
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">Date of Birth</label>
+                        <input id="m_dob" class="form-control form-control-sm" type="date">
+                    </div>
+                    <div class="col-md-3 col-sm-4">
+                        <label class="form-label mb-1">Occupation</label>
+                        <input id="m_occupation" class="form-control form-control-sm" type="text">
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">Income</label>
+                        <input id="m_income" class="form-control form-control-sm" type="number" min="0" step="0.01">
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">Immunization</label>
+                        <select id="m_immunization" class="form-select form-select-sm">
+                            <option value="">Select</option>
+                            <option value="Complete">Complete</option>
+                            <option value="Incomplete">Incomplete</option>
+                            <option value="Not immunized">Not immunized</option>
+                            <option value="Not applicable">Not applicable</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">Feeding</label>
+                        <select id="m_feeding" class="form-select form-select-sm">
+                            <option value="">Select</option>
+                            <option value="Breastfed">Breastfed</option>
+                            <option value="Artificial">Artificial</option>
+                            <option value="Mixed">Mixed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">Pregnant?</label>
+                        <select id="m_pregnant" class="form-select form-select-sm">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">LMP</label>
+                        <input id="m_lmp" class="form-control form-control-sm" type="date">
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">EDD</label>
+                        <input id="m_edd" class="form-control form-control-sm" type="date">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary mt-3" id="addMemberBtn">Add family member</button>
+            </div>
+        </div>
+
+        <hr class="my-3">
 
         <div class="table-responsive">
-            <table class="table table-bordered table-sm align-middle" id="membersTable">
+            <table class="table table-bordered table-sm align-middle" id="membersAddedTable">
                 <thead class="table-light">
                     <tr>
                         <th>Family No.</th>
@@ -138,54 +212,11 @@
                         <th></th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td><select class="form-select" name="member_family[]" required></select></td>
-                        <td>
-                            <select class="form-select" name="member_relationship[]" required>
-                                <option value="">Select</option>
-                                <option value="Husband">Husband</option>
-                                <option value="Wife">Wife</option>
-                                <option value="Child">Child</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </td>
-                        <td><input class="form-control" name="member_name[]" required></td>
-                        <td><input class="form-control" type="date" name="member_dob[]"></td>
-                        <td><input class="form-control" name="member_occupation[]"></td>
-                        <td><input class="form-control" type="number" name="member_income[]" min="0" step="0.01"></td>
-                        <td>
-                            <select class="form-select" name="member_immunization[]">
-                                <option value="">Select</option>
-                                <option value="Complete">Complete</option>
-                                <option value="Incomplete">Incomplete</option>
-                                <option value="Not immunized">Not immunized</option>
-                                <option value="Not applicable">Not applicable</option>
-                            </select>
-                        </td>
-                        <td>
-                            <select class="form-select" name="member_feeding_method[]">
-                                <option value="">Select</option>
-                                <option value="Breastfed">Breastfed</option>
-                                <option value="Artificial">Artificial</option>
-                                <option value="Mixed">Mixed</option>
-                            </select>
-                        </td>
-                        <td>
-                            <select class="form-select" name="member_pregnant[]">
-                                <option value="No">No</option>
-                                <option value="Yes">Yes</option>
-                            </select>
-                        </td>
-                        <td><input class="form-control" type="date" name="member_lmp[]"></td>
-                        <td><input class="form-control" type="date" name="member_edd[]"></td>
-                        <td><button class="btn btn-outline-danger btn-sm remove-row" type="button" aria-label="Remove member">-</button></td>
-                    </tr>
+                <tbody id="membersAddedBody">
+                    <tr id="membersEmptyRow"><td colspan="12" class="text-center text-muted">No family members added yet.</td></tr>
                 </tbody>
             </table>
         </div>
-
-        <button class="btn btn-outline-primary btn-sm mb-4" type="button" id="addMember">Add Member</button>
 
         <h2 class="h5">Family Health</h2>
         <div class="row g-3 mb-4">
@@ -249,43 +280,129 @@
 
 <script>
 (function() {
-    var tableBody = document.querySelector("#membersTable tbody");
     var familyCountInput = document.getElementById("family_count");
+    var mFamily = document.getElementById("m_family");
+    var addBtn = document.getElementById("addMemberBtn");
+    var addedBody = document.getElementById("membersAddedBody");
 
-    function updateFamilyOptions() {
-        var count = parseInt(familyCountInput.value, 10) || 1;
-        count = Math.max(1, count);
-        var selects = document.querySelectorAll('select[name="member_family[]"]');
-        for (var s = 0; s < selects.length; s++) {
-            var select = selects[s];
-            var previousValue = select.value;
-            select.innerHTML = "";
-            for (var i = 1; i <= count; i++) {
-                var option = document.createElement("option");
-                option.value = i;
-                option.textContent = "Family " + i;
-                select.appendChild(option);
+    function esc(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function trim(str) {
+        return String(str == null ? '' : str).replace(/^\s+|\s+$/g, '');
+    }
+
+    function ensureEmptyRow() {
+        if (addedBody.querySelectorAll('tr.member-row').length === 0) {
+            if (!document.getElementById('membersEmptyRow')) {
+                var tr = document.createElement('tr');
+                tr.id = 'membersEmptyRow';
+                tr.innerHTML = '<td colspan="12" class="text-center text-muted">No family members added yet.</td>';
+                addedBody.appendChild(tr);
             }
-            select.value = (previousValue && parseInt(previousValue, 10) <= count) ? previousValue : "1";
+        } else {
+            var empty = document.getElementById('membersEmptyRow');
+            if (empty && empty.parentNode) { empty.parentNode.removeChild(empty); }
         }
     }
 
-    document.getElementById("addMember").addEventListener("click", function() {
-        var newRow = tableBody.rows[0].cloneNode(true);
-        var inputs = newRow.querySelectorAll("input");
-        for (var i = 0; i < inputs.length; i++) { inputs[i].value = ""; }
-        var selects = newRow.querySelectorAll("select");
-        for (var j = 0; j < selects.length; j++) { selects[j].selectedIndex = 0; }
-        tableBody.appendChild(newRow);
-        updateFamilyOptions();
+    function updateFamilyOptions() {
+        var count = parseInt(familyCountInput.value, 10) || 1;
+        if (count < 1) { count = 1; }
+        var prev = mFamily.value;
+        mFamily.innerHTML = "";
+        for (var i = 1; i <= count; i++) {
+            var opt = document.createElement("option");
+            opt.value = i;
+            opt.textContent = "Family " + i;
+            mFamily.appendChild(opt);
+        }
+        mFamily.value = (prev && parseInt(prev, 10) <= count) ? prev : "1";
+
+        var rows = addedBody.querySelectorAll('tr.member-row');
+        for (var r = 0; r < rows.length; r++) {
+            var hid = rows[r].querySelector('input[name="member_family[]"]');
+            var cell = rows[r].querySelector('td.family-cell');
+            if (hid) {
+                var val = parseInt(hid.value, 10) || 1;
+                if (val > count) { val = count; }
+                if (val < 1) { val = 1; }
+                hid.value = String(val);
+                if (cell) { cell.innerHTML = 'Family ' + esc(val) + '<input type="hidden" name="member_family[]" value="' + esc(val) + '">'; }
+            }
+        }
+    }
+
+    function clearMemberForm() {
+        document.getElementById("m_relationship").value = "";
+        document.getElementById("m_name").value = "";
+        document.getElementById("m_dob").value = "";
+        document.getElementById("m_occupation").value = "";
+        document.getElementById("m_income").value = "";
+        document.getElementById("m_immunization").value = "";
+        document.getElementById("m_feeding").value = "";
+        document.getElementById("m_pregnant").value = "No";
+        document.getElementById("m_lmp").value = "";
+        document.getElementById("m_edd").value = "";
+    }
+
+    addBtn.addEventListener("click", function() {
+        var family = mFamily.value || "1";
+        var relationship = document.getElementById("m_relationship").value;
+        var name = trim(document.getElementById("m_name").value);
+        var dob = document.getElementById("m_dob").value;
+        var occupation = document.getElementById("m_occupation").value;
+        var income = document.getElementById("m_income").value;
+        var immunization = document.getElementById("m_immunization").value;
+        var feeding = document.getElementById("m_feeding").value;
+        var pregnant = document.getElementById("m_pregnant").value || "No";
+        var lmp = document.getElementById("m_lmp").value;
+        var edd = document.getElementById("m_edd").value;
+
+        if (name === "") {
+            alert("Please enter the member's name.");
+            return;
+        }
+        if (relationship === "") {
+            alert("Please select a relationship.");
+            return;
+        }
+
+        var empty = document.getElementById('membersEmptyRow');
+        if (empty && empty.parentNode) { empty.parentNode.removeChild(empty); }
+
+        var tr = document.createElement("tr");
+        tr.className = "member-row";
+        tr.innerHTML =
+            '<td class="family-cell">Family ' + esc(family) + '<input type="hidden" name="member_family[]" value="' + esc(family) + '"></td>' +
+            '<td>' + esc(relationship) + '<input type="hidden" name="member_relationship[]" value="' + esc(relationship) + '"></td>' +
+            '<td>' + esc(name) + '<input type="hidden" name="member_name[]" value="' + esc(name) + '"></td>' +
+            '<td>' + esc(dob) + '<input type="hidden" name="member_dob[]" value="' + esc(dob) + '"></td>' +
+            '<td>' + esc(occupation) + '<input type="hidden" name="member_occupation[]" value="' + esc(occupation) + '"></td>' +
+            '<td>' + esc(income) + '<input type="hidden" name="member_income[]" value="' + esc(income) + '"></td>' +
+            '<td>' + esc(immunization) + '<input type="hidden" name="member_immunization[]" value="' + esc(immunization) + '"></td>' +
+            '<td>' + esc(feeding) + '<input type="hidden" name="member_feeding_method[]" value="' + esc(feeding) + '"></td>' +
+            '<td>' + esc(pregnant) + '<input type="hidden" name="member_pregnant[]" value="' + esc(pregnant) + '"></td>' +
+            '<td>' + esc(lmp) + '<input type="hidden" name="member_lmp[]" value="' + esc(lmp) + '"></td>' +
+            '<td>' + esc(edd) + '<input type="hidden" name="member_edd[]" value="' + esc(edd) + '"></td>' +
+            '<td><button type="button" class="btn btn-outline-danger btn-sm remove-row" aria-label="Remove member">-</button></td>';
+        addedBody.appendChild(tr);
+        clearMemberForm();
     });
 
-    tableBody.addEventListener("click", function(event) {
-        var target = event.target || event.srcElement;
-        if (target && target.className && target.className.indexOf("remove-row") !== -1 && tableBody.rows.length > 1) {
+    addedBody.addEventListener("click", function(e) {
+        var target = e.target || e.srcElement;
+        if (target && target.className && target.className.indexOf("remove-row") !== -1) {
             var tr = target;
             while (tr && tr.nodeName !== "TR") { tr = tr.parentNode; }
-            if (tr) { tr.parentNode.removeChild(tr); }
+            if (tr && tr.parentNode) { tr.parentNode.removeChild(tr); }
+            ensureEmptyRow();
         }
     });
 

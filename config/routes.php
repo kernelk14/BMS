@@ -7,3 +7,5 @@ get('/home', 'HomeController@index', 'home');
 
 get('/household/create', 'HouseholdController@create', 'household.create');
 post('/household/store', 'HouseholdController@store', 'household.store');
+get('/household/list', 'HouseholdController@list_household', 'household.list');
+get('/household/show/{id}', 'HouseholdController@show', 'household.show');

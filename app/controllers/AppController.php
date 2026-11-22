@@ -10,8 +10,9 @@ class AppController extends Core_Controller
         return true;
     }
 
-    function renderLayout($template, $data, $layout)
+    function renderLayout($template, $data = null, $layout = null)
     {
+        if ($data === null) { $data = array(); }
         if ($layout === null) { $layout = 'layouts/main'; }
         $data['content'] = $this->render($template, $data);
         $this->view($layout, $data);

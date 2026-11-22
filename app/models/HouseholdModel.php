@@ -2,6 +2,7 @@
 class HouseholdModel extends Core_Model
 {
     var $table = 'households';
+    var $primaryKey = 'household_id';
 
     function insertInto($table, $data)
     {
@@ -194,5 +195,287 @@ class HouseholdModel extends Core_Model
             logger('Household save failed: ' . $e->getMessage(), 'error');
             return array('ok' => false, 'message' => 'Could not save the household. Check the form data and database schema.');
         }
+    }
+
+    function _normalizeHouseholdRows($rows)
+    {
+        if (!is_array($rows)) { $rows = array(); }
+        $i = 0;
+        while ($i < count($rows)) {
+            $hid = isset($rows[$i]['household_id']) ? $rows[$i]['household_id'] : (isset($rows[$i]['id']) ? $rows[$i]['id'] : null);
+            if (!isset($rows[$i]['id']) || $rows[$i]['id'] === null || $rows[$i]['id'] === '') {
+                $rows[$i]['id'] = $hid;
+            }
+            if (!isset($rows[$i]['husband_name']) || $rows[$i]['husband_name'] === null) { $rows[$i]['husband_name'] = ''; }
+            if (!isset($rows[$i]['families_count'])) { $rows[$i]['families_count'] = 0; }
+            if (!isset($rows[$i]['members_count'])) { $rows[$i]['members_count'] = 0; }
+            $i++;
+        }
+        return $rows;
+    }
+
+    function getHouseholds()
+    {
+        if (!$this->ready()) { return array(); }
+        $db = $this->db;
+
+        $sql = "SELECT h.*,
+                       (SELECT fm.full_name
+                          FROM family_members fm
+                          JOIN families fa ON fm.family_id = fa.family_id
+                         WHERE fa.household_id = h.household_id AND fm.relationship = 'Husband'
+                         ORDER BY fm.member_id ASC
+                         LIMIT 1) AS husband_name,
+                       (SELECT COUNT(*) FROM families f WHERE f.household_id = h.household_id) AS families_count,
+                       (SELECT COUNT(*) FROM family_members m
+                          JOIN families f2 ON m.family_id = f2.family_id
+                         WHERE f2.household_id = h.household_id) AS members_count
+                FROM households h
+                ORDER BY h.household_id ASC";
+        $res = $db->query($sql, array());
+        $rows = $db->fetchAll($res);
+
+        if (!is_array($rows) || count($rows) === 0) {
+            $res = $db->query("SELECT * FROM households ORDER BY household_id ASC", array());
+            $rows = $db->fetchAll($res);
+        }
+
+        return $this->_normalizeHouseholdRows($rows);
+    }
+
+    function paginateHouseholds($perPage = 15, $page = null, $pageParam = 'page')
+    {
+        $perPage = (int)$perPage;
+        if ($perPage < 1) { $perPage = 15; }
+        $pageParam = $pageParam ? (string)$pageParam : 'page';
+
+        if ($page === null) {
+            if (function_exists('input')) {
+                $page = input($pageParam, 1);
+            } elseif (isset($_GET[$pageParam])) {
+                $page = $_GET[$pageParam];
+            } else {
+                $page = 1;
+            }
+        }
+        $page = (int)$page;
+        if ($page < 1) { $page = 1; }
+
+        if (!$this->ready()) {
+            return new Core_Paginator(array(), 0, $perPage, $page, $pageParam);
+        }
+        $db = $this->db;
+
+        $res = $db->query("SELECT COUNT(*) AS aggregate FROM households", array());
+        $row = $db->fetch($res);
+        $total = ($row && isset($row['aggregate'])) ? (int)$row['aggregate'] : 0;
+
+        $lastPage = $perPage > 0 ? (int)ceil($total / $perPage) : 1;
+        if ($lastPage < 1) { $lastPage = 1; }
+        if ($page > $lastPage) { $page = $lastPage; }
+        $offset = ($page - 1) * $perPage;
+
+        $sql = "SELECT h.*,
+                       (SELECT fm.full_name
+                          FROM family_members fm
+                          JOIN families fa ON fm.family_id = fa.family_id
+                         WHERE fa.household_id = h.household_id AND fm.relationship = 'Husband'
+                         ORDER BY fm.member_id ASC
+                         LIMIT 1) AS husband_name,
+                       (SELECT COUNT(*) FROM families f WHERE f.household_id = h.household_id) AS families_count,
+                       (SELECT COUNT(*) FROM family_members m
+                          JOIN families f2 ON m.family_id = f2.family_id
+                         WHERE f2.household_id = h.household_id) AS members_count
+                FROM households h
+                ORDER BY h.household_id ASC
+                LIMIT " . (int)$perPage . " OFFSET " . (int)$offset;
+        $res = $db->query($sql, array());
+        $rows = $db->fetchAll($res);
+
+        if ((!is_array($rows) || count($rows) === 0) && $total > 0) {
+            $res = $db->query("SELECT * FROM households ORDER BY household_id ASC LIMIT " . (int)$perPage . " OFFSET " . (int)$offset, array());
+            $rows = $db->fetchAll($res);
+        }
+
+        $rows = $this->_normalizeHouseholdRows($rows);
+        return new Core_Paginator($rows, $total, $perPage, $page, $pageParam);
+    }
+
+    function getHousehold($id)
+    {
+        $id = (int)$id;
+        if (!$this->ready() || $id <= 0) { return null; }
+
+        $sql = "SELECT h.*,
+                       (SELECT fm.full_name
+                          FROM family_members fm
+                          JOIN families fa ON fm.family_id = fa.family_id
+                         WHERE fa.household_id = h.household_id AND fm.relationship = 'Husband'
+                         ORDER BY fm.member_id ASC
+                         LIMIT 1) AS husband_name,
+                       (SELECT COUNT(*) FROM families f WHERE f.household_id = h.household_id) AS families_count,
+                       (SELECT COUNT(*) FROM family_members m
+                          JOIN families f2 ON m.family_id = f2.family_id
+                         WHERE f2.household_id = h.household_id) AS members_count
+                FROM households h
+                WHERE h.household_id = ?
+                LIMIT 1";
+        $res = $this->db->query($sql, array($id));
+        $hh = $this->db->fetch($res);
+        if (!$hh) { return null; }
+
+        $hh['id'] = isset($hh['household_id']) ? $hh['household_id'] : $id;
+
+        $res = $this->db->query("SELECT * FROM families WHERE household_id = ? ORDER BY family_id ASC", array($id));
+        $hh['families'] = $this->db->fetchAll($res);
+        if (!is_array($hh['families'])) { $hh['families'] = array(); }
+
+        $res = $this->db->query(
+            "SELECT m.*, f.family_id AS fam_id
+               FROM family_members m
+               JOIN families f ON m.family_id = f.family_id
+              WHERE f.household_id = ?
+              ORDER BY f.family_id ASC, m.member_id ASC",
+            array($id)
+        );
+        $hh['members'] = $this->db->fetchAll($res);
+        if (!is_array($hh['members'])) { $hh['members'] = array(); }
+
+        $res = $this->db->query("SELECT water_source FROM household_water_sources WHERE household_id = ?", array($id));
+        $hh['water_sources'] = $this->db->fetchAll($res);
+        if (!is_array($hh['water_sources'])) { $hh['water_sources'] = array(); }
+
+        $res = $this->db->query("SELECT production_type FROM household_food_production WHERE household_id = ?", array($id));
+        $hh['food_production'] = $this->db->fetchAll($res);
+        if (!is_array($hh['food_production'])) { $hh['food_production'] = array(); }
+
+        $res = $this->db->query("SELECT * FROM hospitalizations WHERE household_id = ? ORDER BY hospitalization_date DESC", array($id));
+        $hh['hospitalizations'] = $this->db->fetchAll($res);
+        if (!is_array($hh['hospitalizations'])) { $hh['hospitalizations'] = array(); }
+
+        $res = $this->db->query("SELECT * FROM family_deaths WHERE household_id = ? ORDER BY death_date DESC", array($id));
+        $hh['deaths'] = $this->db->fetchAll($res);
+        if (!is_array($hh['deaths'])) { $hh['deaths'] = array(); }
+
+        $res = $this->db->query(
+            "SELECT fp.*, f.family_id
+               FROM family_planning fp
+               JOIN families f ON fp.family_id = f.family_id
+              WHERE f.household_id = ?
+              ORDER BY f.family_id ASC",
+            array($id)
+        );
+        $hh['family_planning'] = $this->db->fetchAll($res);
+        if (!is_array($hh['family_planning'])) { $hh['family_planning'] = array(); }
+
+        $res = $this->db->query(
+            "SELECT mh.*
+               FROM maternal_health mh
+               JOIN family_members m ON mh.member_id = m.member_id
+               JOIN families f ON m.family_id = f.family_id
+              WHERE f.household_id = ?",
+            array($id)
+        );
+        $mhRows = $this->db->fetchAll($res);
+        $hh['maternal_health'] = array();
+        if (is_array($mhRows)) {
+            foreach ($mhRows as $mh) {
+                $mid = isset($mh['member_id']) ? $mh['member_id'] : null;
+                if ($mid !== null) { $hh['maternal_health'][$mid] = $mh; }
+            }
+        }
+
+        return $hh;
+    }
+
+    function getDashboardStats()
+    {
+        $stats = array(
+            'totals' => array(
+                'households' => 0,
+                'families' => 0,
+                'residents' => 0,
+                'pregnant' => 0,
+                'hospitalizations' => 0,
+                'deaths' => 0,
+                'family_planning' => 0,
+            ),
+            'house_status' => array(),
+            'dwelling_type' => array(),
+            'immunization' => array(),
+            'water_sources' => array(),
+            'food_production' => array(),
+            'utilities' => array('meralco' => 0, 'telephone' => 0),
+            'avg_members_per_household' => 0,
+        );
+
+        if (!$this->ready()) { return $stats; }
+        $db = $this->db;
+
+        $res = $db->query("SELECT COUNT(*) AS c FROM households", array());
+        $row = $db->fetch($res);
+        $stats['totals']['households'] = ($row && isset($row['c'])) ? (int)$row['c'] : 0;
+
+        $res = $db->query("SELECT COUNT(*) AS c FROM families", array());
+        $row = $db->fetch($res);
+        $stats['totals']['families'] = ($row && isset($row['c'])) ? (int)$row['c'] : 0;
+
+        $res = $db->query("SELECT COUNT(*) AS c FROM family_members", array());
+        $row = $db->fetch($res);
+        $stats['totals']['residents'] = ($row && isset($row['c'])) ? (int)$row['c'] : 0;
+
+        $res = $db->query("SELECT COUNT(*) AS c FROM maternal_health WHERE is_pregnant = 1", array());
+        $row = $db->fetch($res);
+        $stats['totals']['pregnant'] = ($row && isset($row['c'])) ? (int)$row['c'] : 0;
+
+        $res = $db->query("SELECT COUNT(*) AS c FROM hospitalizations", array());
+        $row = $db->fetch($res);
+        $stats['totals']['hospitalizations'] = ($row && isset($row['c'])) ? (int)$row['c'] : 0;
+
+        $res = $db->query("SELECT COUNT(*) AS c FROM family_deaths", array());
+        $row = $db->fetch($res);
+        $stats['totals']['deaths'] = ($row && isset($row['c'])) ? (int)$row['c'] : 0;
+
+        $res = $db->query("SELECT COUNT(*) AS c FROM family_planning", array());
+        $row = $db->fetch($res);
+        $stats['totals']['family_planning'] = ($row && isset($row['c'])) ? (int)$row['c'] : 0;
+
+        if ($stats['totals']['households'] > 0) {
+            $stats['avg_members_per_household'] = round($stats['totals']['residents'] / $stats['totals']['households'], 1);
+        }
+
+        $res = $db->query("SELECT SUM(CASE WHEN meralco = 1 THEN 1 ELSE 0 END) AS meralco, SUM(CASE WHEN telephone = 1 THEN 1 ELSE 0 END) AS telephone FROM households", array());
+        $row = $db->fetch($res);
+        if ($row) {
+            $stats['utilities']['meralco'] = isset($row['meralco']) ? (int)$row['meralco'] : 0;
+            $stats['utilities']['telephone'] = isset($row['telephone']) ? (int)$row['telephone'] : 0;
+        }
+
+        $res = $db->query("SELECT house_status AS label, COUNT(*) AS c FROM households GROUP BY house_status ORDER BY c DESC", array());
+        $rows = $db->fetchAll($res);
+        $stats['house_status'] = is_array($rows) ? $rows : array();
+
+        $res = $db->query("SELECT dwelling_type AS label, COUNT(*) AS c FROM households GROUP BY dwelling_type ORDER BY c DESC", array());
+        $rows = $db->fetchAll($res);
+        $stats['dwelling_type'] = is_array($rows) ? $rows : array();
+
+        $res = $db->query("SELECT immunization AS label, COUNT(*) AS c FROM family_members GROUP BY immunization ORDER BY c DESC", array());
+        $rows = $db->fetchAll($res);
+        $stats['immunization'] = is_array($rows) ? $rows : array();
+
+        $res = $db->query("SELECT water_source AS label, COUNT(*) AS c FROM household_water_sources GROUP BY water_source ORDER BY c DESC", array());
+        $rows = $db->fetchAll($res);
+        $stats['water_sources'] = is_array($rows) ? $rows : array();
+
+        $res = $db->query("SELECT production_type AS label, COUNT(*) AS c FROM household_food_production GROUP BY production_type ORDER BY c DESC", array());
+        $rows = $db->fetchAll($res);
+        $stats['food_production'] = is_array($rows) ? $rows : array();
+
+        return $stats;
+    }
+
+    function listHouseholds()
+    {
+        return $this->getHouseholds();
     }
 }

@@ -3,7 +3,8 @@ class AuthController extends AppController
 {
     function login()
     {
-        if (auth_check()) {
+        $login_success = session()->getFlash('login_success', null);
+        if (auth_check() && empty($login_success)) {
             redirect(route('home'));
             return;
         }
@@ -16,6 +17,7 @@ class AuthController extends AppController
         $data = array(
             'title' => 'Login',
             'login_error' => session()->getFlash('login_error', null),
+            'login_success' => $login_success,
             'errors' => $errs,
             'old_uname' => $oldUname,
         );
@@ -44,7 +46,8 @@ class AuthController extends AppController
             session_regen(true);
             session_set('user_id', isset($user['user_id']) ? $user['user_id'] : null);
             session_set('uname', isset($user['uname']) ? $user['uname'] : $form['uname']);
-            redirect(route('home'));
+            session()->flash('login_success', 'Welcome, ' . (isset($user['uname']) ? $user['uname'] : $form['uname']) . '!');
+            redirect(route('login'));
             return;
         }
 

@@ -61,4 +61,39 @@ class HouseholdController extends AppController
 
         redirect(route('household.create'));
     }
+
+    function list_household() {
+        if (!$this->requireAuth()) { return; }
+
+        $errs = errors();
+        session()->clearErrors();
+        $paginator = model('Household')->paginateHouseholds(15);
+
+        $data = array(
+            'title' => "Household list | Barangay Management System",
+            'username' => session_get('uname', 'USER'),
+            'message' => session()->getFlash('message', ''),
+            'households' => $paginator->items(),
+            'paginator' => $paginator,
+            'messageType' => session()->getFlash('messageType', 'danger'),
+            'errors' => $errs,
+            'active' => 'list_household',
+        );
+        $this->renderLayout('household/list', $data, 'layouts/main');
+    }
+
+    function show($id) {
+        if (!$this->requireAuth()) {return;}
+        $id = (int)$id;
+        $household = model('Household')->getHousehold($id);
+        if (!$household) { abort(404); return; }
+
+        $data = array(
+            'title' => 'Household Details | Barangay Management System',
+            'username' => session_get('uname', 'USER'),
+            'active' => 'list_household',
+            'household' => $household,
+        );
+        $this->renderLayout('household/show', $data, 'layouts/main');
+    }
 }
