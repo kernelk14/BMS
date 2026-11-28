@@ -34,10 +34,7 @@
 
     <div class="d-flex flex-grow-1 align-items-stretch">
         <aside class="app-sidebar d-flex flex-column flex-shrink-0 text-white">
-            <div class="p-2">
-                <input type="search" class="form-control form-control-sm" placeholder="Search">
-            </div>
-            <nav class="nav nav-pills flex-column pb-2">
+            <nav class="nav nav-pills flex-column pb-2 mt-3">
                 <a href="<?php echo escape(route('home')); ?>" class="nav-link <?php echo (isset($active) && $active === 'home') ? 'active' : ''; ?>">Dashboard</a>
 
                 <div class="nav-section">Management Tools</div>
