@@ -1,4 +1,5 @@
 ﻿<?php
+
 $h = isset($household) && is_array($household) ? $household : array();
 $members = isset($h['members']) && is_array($h['members']) ? $h['members'] : array();
 $families = isset($h['families']) && is_array($h['families']) ? $h['families'] : array();
@@ -20,17 +21,27 @@ $telephone = (isset($h['telephone']) && (int)$h['telephone'] === 1) ? 'Yes' : 'N
 $membersByFamily = array();
 foreach ($members as $m) {
     $fid = isset($m['family_id']) ? $m['family_id'] : (isset($m['fam_id']) ? $m['fam_id'] : 0);
-    if (!isset($membersByFamily[$fid])) { $membersByFamily[$fid] = array(); }
+    if (!isset($membersByFamily[$fid])) {
+        $membersByFamily[$fid] = array();
+    }
     $membersByFamily[$fid][] = $m;
 }
 $familyOrder = array();
-foreach ($families as $f) { $familyOrder[] = isset($f['family_id']) ? $f['family_id'] : 0; }
-foreach ($membersByFamily as $fid => $_) { if (!in_array($fid, $familyOrder, true)) { $familyOrder[] = $fid; } }
+foreach ($families as $f) {
+    $familyOrder[] = isset($f['family_id']) ? $f['family_id'] : 0;
+}
+foreach ($membersByFamily as $fid => $_) {
+    if (!in_array($fid, $familyOrder, true)) {
+        $familyOrder[] = $fid;
+    }
+}
 
-function show_val($v, $fallback = '-') {
+function show_val($v, $fallback = '-')
+{
     $v = ($v === null) ? '' : trim((string)$v);
     return $v === '' ? $fallback : $v;
 }
+
 ?>
 
 <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
@@ -45,20 +56,22 @@ function show_val($v, $fallback = '-') {
 </div>
 
 <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
-    <?php foreach (array(
-        array('label' => 'Families', 'value' => $famCount),
-        array('label' => 'Members', 'value' => $memCount),
-        array('label' => 'Meralco', 'value' => $meralco),
-        array('label' => 'Telephone', 'value' => $telephone),
-    ) as $kpi): ?>
-    <div class="col">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="text-muted small mb-1"><?php echo escape($kpi['label']); ?></div>
-                <div class="fs-3 fw-bold lh-1"><?php echo escape($kpi['value']); ?></div>
+    <?php foreach (
+        array(
+            array('label' => 'Families', 'value' => $famCount),
+            array('label' => 'Members', 'value' => $memCount),
+            array('label' => 'Meralco', 'value' => $meralco),
+            array('label' => 'Telephone', 'value' => $telephone),
+        ) as $kpi
+    ): ?>
+        <div class="col">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-1"><?php echo escape($kpi['label']); ?></div>
+                    <div class="fs-3 fw-bold lh-1"><?php echo escape($kpi['value']); ?></div>
+                </div>
             </div>
         </div>
-    </div>
     <?php endforeach; ?>
 </div>
 
@@ -69,10 +82,22 @@ function show_val($v, $fallback = '-') {
             <div class="card-body p-0">
                 <table class="table table-sm mb-0">
                     <tbody>
-                        <tr><th class="ps-3 text-muted fw-normal" style="width:40%">Household No.</th><td><?php echo escape(show_val($hhNo)); ?></td></tr>
-                        <tr><th class="ps-3 text-muted fw-normal">House Status</th><td><?php echo escape(show_val(isset($h['house_status']) ? $h['house_status'] : '')); ?></td></tr>
-                        <tr><th class="ps-3 text-muted fw-normal">Dwelling Type</th><td><?php echo escape(show_val(isset($h['dwelling_type']) ? $h['dwelling_type'] : '')); ?></td></tr>
-                        <tr><th class="ps-3 text-muted fw-normal">Salt Type</th><td><?php echo escape(show_val(isset($h['salt_type']) ? $h['salt_type'] : '')); ?></td></tr>
+                        <tr>
+                            <th class="ps-3 text-muted fw-normal" style="width:40%">Household No.</th>
+                            <td><?php echo escape(show_val($hhNo)); ?></td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-muted fw-normal">House Status</th>
+                            <td><?php echo escape(show_val(isset($h['house_status']) ? $h['house_status'] : '')); ?></td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-muted fw-normal">Dwelling Type</th>
+                            <td><?php echo escape(show_val(isset($h['dwelling_type']) ? $h['dwelling_type'] : '')); ?></td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-muted fw-normal">Salt Type</th>
+                            <td><?php echo escape(show_val(isset($h['salt_type']) ? $h['salt_type'] : '')); ?></td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -84,17 +109,38 @@ function show_val($v, $fallback = '-') {
             <div class="card-body p-0">
                 <table class="table table-sm mb-0">
                     <tbody>
-                        <tr><th class="ps-3 text-muted fw-normal" style="width:40%">Drainage</th><td><?php echo escape(show_val(isset($h['drainage']) ? $h['drainage'] : '')); ?></td></tr>
-                        <tr><th class="ps-3 text-muted fw-normal">Fence</th><td><?php echo escape(show_val(isset($h['fence']) ? $h['fence'] : '')); ?></td></tr>
-                        <tr><th class="ps-3 text-muted fw-normal">Toilet Type</th><td><?php echo escape(show_val(isset($h['toilet_type']) ? $h['toilet_type'] : '')); ?></td></tr>
-                        <tr><th class="ps-3 text-muted fw-normal">Water Sources</th><td><?php
-                            $ws = array(); foreach ($water as $w) { $ws[] = isset($w['water_source']) ? $w['water_source'] : ''; }
-                            echo escape(!empty($ws) ? implode(', ', $ws) : '-');
-                        ?></td></tr>
-                        <tr><th class="ps-3 text-muted fw-normal">Food Production</th><td><?php
-                            $fpList = array(); foreach ($food as $fd) { $fpList[] = isset($fd['production_type']) ? $fd['production_type'] : ''; }
-                            echo escape(!empty($fpList) ? implode(', ', $fpList) : '-');
-                        ?></td></tr>
+                        <tr>
+                            <th class="ps-3 text-muted fw-normal" style="width:40%">Drainage</th>
+                            <td><?php echo escape(show_val(isset($h['drainage']) ? $h['drainage'] : '')); ?></td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-muted fw-normal">Fence</th>
+                            <td><?php echo escape(show_val(isset($h['fence']) ? $h['fence'] : '')); ?></td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-muted fw-normal">Toilet Type</th>
+                            <td><?php echo escape(show_val(isset($h['toilet_type']) ? $h['toilet_type'] : '')); ?></td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-muted fw-normal">Water Sources</th>
+                            <td><?php
+                                $ws = array();
+                                foreach ($water as $w) {
+                                    $ws[] = isset($w['water_source']) ? $w['water_source'] : '';
+                                }
+                                echo escape(!empty($ws) ? implode(', ', $ws) : '-');
+                                ?></td>
+                        </tr>
+                        <tr>
+                            <th class="ps-3 text-muted fw-normal">Food Production</th>
+                            <td><?php
+                                $fpList = array();
+                                foreach ($food as $fd) {
+                                    $fpList[] = isset($fd['production_type']) ? $fd['production_type'] : '';
+                                }
+                                echo escape(!empty($fpList) ? implode(', ', $fpList) : '-');
+                                ?></td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -108,34 +154,46 @@ function show_val($v, $fallback = '-') {
         <?php if (empty($members)): ?>
             <p class="text-muted mb-0">No members recorded.</p>
         <?php else: ?>
-            <?php $fnum = 0; foreach ($familyOrder as $fid): $fnum++; $fMembers = isset($membersByFamily[$fid]) ? $membersByFamily[$fid] : array(); ?>
+            <?php $fnum = 0;
+            foreach ($familyOrder as $fid): $fnum++;
+                $fMembers = isset($membersByFamily[$fid]) ? $membersByFamily[$fid] : array(); ?>
                 <h6 class="fw-semibold mt-<?php echo $fnum === 1 ? '0' : '4'; ?> mb-2">Family <?php echo escape($fnum); ?></h6>
                 <div class="table-responsive">
                     <table class="table table-sm table-bordered align-middle mb-0">
-                        <thead class="table-light"><tr>
-                            <th>Name</th><th>Rel.</th><th>DOB</th><th>Occupation</th><th>Income</th><th>Immunization</th><th>Pregnant/LMP/EDD</th>
-                        </tr></thead>
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Rel.</th>
+                                <th>DOB</th>
+                                <th>Occupation</th>
+                                <th>Income</th>
+                                <th>Immunization</th>
+                                <th>Pregnant/LMP/EDD</th>
+                            </tr>
+                        </thead>
                         <tbody>
-                        <?php foreach ($fMembers as $m): ?>
-                            <?php
+                            <?php foreach ($fMembers as $m): ?>
+                                <?php
                                 $mid = isset($m['member_id']) ? $m['member_id'] : null;
                                 $mhm = ($mid !== null && isset($mhMap[$mid])) ? $mhMap[$mid] : null;
                                 $preg = ($mhm && isset($mhm['is_pregnant']) && (int)$mhm['is_pregnant'] === 1) ? 'Yes' : 'No';
                                 $lmp = $mhm && !empty($mhm['lmp']) ? $mhm['lmp'] : '';
                                 $edd = $mhm && !empty($mhm['edd']) ? $mhm['edd'] : '';
                                 $pregText = $preg;
-                                if ($preg === 'Yes') { $pregText .= ' / ' . show_val($lmp) . ' / ' . show_val($edd); }
-                            ?>
-                            <tr>
-                                <td><?php echo escape(show_val(isset($m['full_name']) ? $m['full_name'] : '')); ?></td>
-                                <td><?php echo escape(show_val(isset($m['relationship']) ? $m['relationship'] : '')); ?></td>
-                                <td><?php echo escape(show_val(isset($m['date_of_birth']) ? $m['date_of_birth'] : '')); ?></td>
-                                <td><?php echo escape(show_val(isset($m['occupation']) ? $m['occupation'] : '')); ?></td>
-                                <td><?php echo escape(show_val(isset($m['income']) ? $m['income'] : '')); ?></td>
-                                <td><?php echo escape(show_val(isset($m['immunization']) ? $m['immunization'] : '')); ?></td>
-                                <td><?php echo escape($pregText); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
+                                if ($preg === 'Yes') {
+                                    $pregText .= ' / ' . show_val($lmp) . ' / ' . show_val($edd);
+                                }
+                                ?>
+                                <tr>
+                                    <td><?php echo escape(show_val(isset($m['full_name']) ? $m['full_name'] : '')); ?></td>
+                                    <td><?php echo escape(show_val(isset($m['relationship']) ? $m['relationship'] : '')); ?></td>
+                                    <td><?php echo escape(show_val(isset($m['date_of_birth']) ? $m['date_of_birth'] : '')); ?></td>
+                                    <td><?php echo escape(show_val(isset($m['occupation']) ? $m['occupation'] : '')); ?></td>
+                                    <td><?php echo escape(show_val(isset($m['income']) ? $m['income'] : '')); ?></td>
+                                    <td><?php echo escape(show_val(isset($m['immunization']) ? $m['immunization'] : '')); ?></td>
+                                    <td><?php echo escape($pregText); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
@@ -152,11 +210,22 @@ function show_val($v, $fallback = '-') {
                 <?php if (empty($hosp)): ?>
                     <p class="text-muted mb-0 p-3">No records.</p>
                 <?php else: ?>
-                <table class="table table-sm mb-0"><thead class="table-light"><tr><th class="ps-3">Date</th><th>Reason</th></tr></thead><tbody>
-                    <?php foreach ($hosp as $r): ?>
-                    <tr><td class="ps-3"><?php echo escape(show_val(isset($r['hospitalization_date']) ? $r['hospitalization_date'] : '')); ?></td><td><?php echo escape(show_val(isset($r['reason']) ? $r['reason'] : '')); ?></td></tr>
-                    <?php endforeach; ?>
-                </tbody></table>
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Date</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($hosp as $r): ?>
+                                <tr>
+                                    <td class="ps-3"><?php echo escape(show_val(isset($r['hospitalization_date']) ? $r['hospitalization_date'] : '')); ?></td>
+                                    <td><?php echo escape(show_val(isset($r['reason']) ? $r['reason'] : '')); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 <?php endif; ?>
             </div>
         </div>
@@ -168,17 +237,29 @@ function show_val($v, $fallback = '-') {
                 <?php if (empty($fp)): ?>
                     <p class="text-muted mb-0 p-3">No records.</p>
                 <?php else: ?>
-                <table class="table table-sm mb-0"><thead class="table-light"><tr><th class="ps-3">Family</th><th>Method</th><th>Started</th><th>Ligation</th></tr></thead><tbody>
-                    <?php foreach ($fp as $i => $r): ?>
-                    <?php $fpfid = isset($r['family_id']) ? $r['family_id'] : 0; $fpn = array_search($fpfid, $familyOrder, true); $fpn = ($fpn === false) ? ($i + 1) : ($fpn + 1); ?>
-                    <tr>
-                        <td class="ps-3"><?php echo escape($fpn); ?></td>
-                        <td><?php echo escape(show_val(isset($r['method']) ? $r['method'] : '')); ?></td>
-                        <td><?php echo escape(show_val(isset($r['date_started']) ? $r['date_started'] : '')); ?></td>
-                        <td><?php echo escape(show_val(isset($r['date_of_ligation']) ? $r['date_of_ligation'] : '')); ?></td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody></table>
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Family</th>
+                                <th>Method</th>
+                                <th>Started</th>
+                                <th>Ligation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($fp as $i => $r): ?>
+                                <?php $fpfid = isset($r['family_id']) ? $r['family_id'] : 0;
+                                $fpn = array_search($fpfid, $familyOrder, true);
+                                $fpn = ($fpn === false) ? ($i + 1) : ($fpn + 1); ?>
+                                <tr>
+                                    <td class="ps-3"><?php echo escape($fpn); ?></td>
+                                    <td><?php echo escape(show_val(isset($r['method']) ? $r['method'] : '')); ?></td>
+                                    <td><?php echo escape(show_val(isset($r['date_started']) ? $r['date_started'] : '')); ?></td>
+                                    <td><?php echo escape(show_val(isset($r['date_of_ligation']) ? $r['date_of_ligation'] : '')); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 <?php endif; ?>
             </div>
         </div>
@@ -191,15 +272,24 @@ function show_val($v, $fallback = '-') {
         <?php if (empty($deaths)): ?>
             <p class="text-muted mb-0 p-3">No records.</p>
         <?php else: ?>
-        <table class="table table-sm mb-0"><thead class="table-light"><tr><th class="ps-3">Name</th><th>Date</th><th>Details</th></tr></thead><tbody>
-            <?php foreach ($deaths as $r): ?>
-            <tr>
-                <td class="ps-3"><?php echo escape(show_val(isset($r['member_name']) ? $r['member_name'] : '')); ?></td>
-                <td><?php echo escape(show_val(isset($r['death_date']) ? $r['death_date'] : '')); ?></td>
-                <td><?php echo escape(show_val(isset($r['details']) ? $r['details'] : '')); ?></td>
-            </tr>
-            <?php endforeach; ?>
-        </tbody></table>
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Name</th>
+                        <th>Date</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($deaths as $r): ?>
+                        <tr>
+                            <td class="ps-3"><?php echo escape(show_val(isset($r['member_name']) ? $r['member_name'] : '')); ?></td>
+                            <td><?php echo escape(show_val(isset($r['death_date']) ? $r['death_date'] : '')); ?></td>
+                            <td><?php echo escape(show_val(isset($r['details']) ? $r['details'] : '')); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         <?php endif; ?>
     </div>
 </div>
