@@ -25,7 +25,10 @@
 </head>
 <body class="bg-light min-vh-100 d-flex flex-column">
     <nav class="navbar navbar-dark app-topbar px-3">
-        <span class="navbar-brand app-brand mb-0 p-0 text-wrap lh-sm">BARANGAY TABORA CITY</span>
+        <div class="navbar-brand app-brand mb-0 p-0 d-flex align-items-center gap-2 text-wrap lh-sm">
+            <img src="<?php echo escape(url('assets/images/logo.jpg')); ?>" alt="Barangay Tabora City logo" height="40" class="flex-shrink-0">
+            <span class="fs-6">BARANGAY TABORA CITY</span>
+        </div>
         <div class="d-flex align-items-center gap-3 ms-auto text-white">
             <small>Hello, <?php echo escape(isset($username) ? $username : 'USER'); ?>!</small>
             <a href="<?php echo escape(route('logout')); ?>" class="btn btn-dark btn-sm">Logout</a>
@@ -34,10 +37,7 @@
 
     <div class="d-flex flex-grow-1 align-items-stretch">
         <aside class="app-sidebar d-flex flex-column flex-shrink-0 text-white">
-            <div class="p-2">
-                <input type="search" class="form-control form-control-sm" placeholder="Search">
-            </div>
-            <nav class="nav nav-pills flex-column pb-2">
+            <nav class="nav nav-pills flex-column pb-2 mt-3">
                 <a href="<?php echo escape(route('home')); ?>" class="nav-link <?php echo (isset($active) && $active === 'home') ? 'active' : ''; ?>">Dashboard</a>
 
                 <div class="nav-section">Management Tools</div>

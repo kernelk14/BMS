@@ -33,7 +33,7 @@ $telephoneCount = isset($utilities['telephone']) ? (int)$utilities['telephone'] 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h1 class="h2 fw-bold mb-1">Dashboard</h1>
-        <p class="text-muted mb-0">Barangay overview and household statistics</p>
+        <p class="text-mute lead mb-0">Barangay overview and household statistics</p>
     </div>
 </div>
 

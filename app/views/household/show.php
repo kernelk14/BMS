@@ -20,7 +20,7 @@ $telephone = (isset($h['telephone']) && (int)$h['telephone'] === 1) ? 'Yes' : 'N
 
 $membersByFamily = array();
 foreach ($members as $m) {
-    $fid = isset($m['family_id']) ? $m['family_id'] : (isset($m['fam_id']) ? $m['fam_id'] : 0);
+    $fid = (int)(isset($m['family_id']) ? $m['family_id'] : (isset($m['fam_id']) ? $m['fam_id'] : 0));
     if (!isset($membersByFamily[$fid])) {
         $membersByFamily[$fid] = array();
     }
@@ -28,9 +28,10 @@ foreach ($members as $m) {
 }
 $familyOrder = array();
 foreach ($families as $f) {
-    $familyOrder[] = isset($f['family_id']) ? $f['family_id'] : 0;
+    $familyOrder[] = (int)(isset($f['family_id']) ? $f['family_id'] : 0);
 }
 foreach ($membersByFamily as $fid => $_) {
+    $fid = (int)$fid;
     if (!in_array($fid, $familyOrder, true)) {
         $familyOrder[] = $fid;
     }
@@ -248,7 +249,7 @@ function show_val($v, $fallback = '-')
                         </thead>
                         <tbody>
                             <?php foreach ($fp as $i => $r): ?>
-                                <?php $fpfid = isset($r['family_id']) ? $r['family_id'] : 0;
+                                <?php $fpfid = (int)(isset($r['family_id']) ? $r['family_id'] : 0);
                                 $fpn = array_search($fpfid, $familyOrder, true);
                                 $fpn = ($fpn === false) ? ($i + 1) : ($fpn + 1); ?>
                                 <tr>
