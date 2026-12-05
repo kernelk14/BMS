@@ -26,6 +26,9 @@ class AuthController extends AppController
 
     function authenticate()
     {
+        $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH'])
+            && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+
         $form = $this->request->only(array('uname', 'passwd'));
         $form['uname'] = trim((string)(isset($form['uname']) ? $form['uname'] : ''));
 
@@ -34,6 +37,10 @@ class AuthController extends AppController
             'passwd' => 'required',
         ));
         if (count($errs) > 0) {
+            if ($isAjax) {
+                json(array('ok' => false, 'message' => 'Please fill in all fields.', 'errors' => $errs), 422);
+                return;
+            }
             with_input(array('uname' => $form['uname']));
             with_errors($errs);
             session()->flash('login_error', 'Please fill in all fields.');
@@ -46,11 +53,20 @@ class AuthController extends AppController
             session_regen(true);
             session_set('user_id', isset($user['user_id']) ? $user['user_id'] : null);
             session_set('uname', isset($user['uname']) ? $user['uname'] : $form['uname']);
-            session()->flash('login_success', 'Welcome, ' . (isset($user['uname']) ? $user['uname'] : $form['uname']) . '!');
+            $msg = 'Welcome, ' . (isset($user['uname']) ? $user['uname'] : $form['uname']) . '!';
+            if ($isAjax) {
+                json(array('ok' => true, 'message' => $msg, 'redirect' => route('home')));
+                return;
+            }
+            session()->flash('login_success', $msg);
             redirect(route('login'));
             return;
         }
 
+        if ($isAjax) {
+            json(array('ok' => false, 'message' => 'Invalid username or password.'), 401);
+            return;
+        }
         with_input(array('uname' => $form['uname']));
         session()->flash('login_error', 'Invalid username or password.');
         redirect(route('login'));

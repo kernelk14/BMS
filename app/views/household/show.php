@@ -45,15 +45,25 @@ function show_val($v, $fallback = '-')
 
 ?>
 
+<?php $householdId = isset($h['household_id']) ? $h['household_id'] : (isset($h['id']) ? $h['id'] : 0); ?>
+<?php if (!empty($message)): ?>
+    <script>document.addEventListener('DOMContentLoaded', function(){ if(window.Swal){Swal.fire({icon: <?php echo json_encode(($messageType==='success')?'success':'error'); ?>, title: <?php echo json_encode(($messageType==='success')?'Success':'Notice'); ?>, text: <?php echo json_encode($message); ?>, confirmButtonColor:'#800020'});} });</script>
+<?php endif; ?>
 <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
     <div>
         <a href="<?php echo escape(route('household.list')); ?>" class="text-decoration-none small">&larr; Back to Households</a>
         <h1 class="h2 fw-bold mb-1 mt-1">Household <?php echo escape(show_val($hhNo, '')); ?></h1>
         <div class="text-muted">Husband: <?php echo escape(show_val($husband, 'N/A')); ?></div>
     </div>
-    <?php if ($status !== ''): ?>
-        <span class="badge text-bg-secondary fs-6"><?php echo escape($status); ?></span>
-    <?php endif; ?>
+    <div class="d-flex gap-2 align-items-center">
+        <?php if ($status !== ''): ?><span class="badge text-bg-secondary fs-6"><?php echo escape($status); ?></span><?php endif; ?>
+        <a href="<?php echo escape(route('household.print', array($householdId))); ?>" target="_blank" class="btn btn-sm btn-outline-secondary">Print</a>
+        <a href="<?php echo escape(route('household.edit', array($householdId))); ?>" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="post" action="<?php echo escape(route('household.destroy', array($householdId))); ?>" class="d-inline" onsubmit="return confirm('Delete this household and all related records?');">
+            <?php echo csrf_field(); ?>
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+    </div>
 </div>
 
 <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">

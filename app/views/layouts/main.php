@@ -8,6 +8,8 @@
     <link rel="preload" href="<?php echo escape(url('assets/fonts/inter/inter-600-latin.woff2')); ?>" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="<?php echo escape(url('assets/fonts/inter/inter-700-latin.woff2')); ?>" as="font" type="font/woff2" crossorigin>
     <link href="<?php echo escape(url('assets/bootstrap/css/bootstrap.css')); ?>" rel="stylesheet">
+    <link href="<?php echo escape(url('assets/bootstrap-icons/bootstrap-icons.min.css')); ?>" rel="stylesheet">
+    <link href="<?php echo escape(url('assets/js/swal2/sweetalert2.min.css')); ?>" rel="stylesheet">
     <link href="<?php echo escape(url('assets/css/app.css')); ?>" rel="stylesheet">
     <style>
         .app-topbar { background-color: #870d0d; min-height: 58px; }
@@ -38,11 +40,12 @@
     <div class="d-flex flex-grow-1 align-items-stretch">
         <aside class="app-sidebar d-flex flex-column flex-shrink-0 text-white">
             <nav class="nav nav-pills flex-column pb-2 mt-3">
-                <a href="<?php echo escape(route('home')); ?>" class="nav-link <?php echo (isset($active) && $active === 'home') ? 'active' : ''; ?>">Dashboard</a>
+                <a href="<?php echo escape(route('home')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'home') ? 'active' : ''; ?>"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
 
                 <div class="nav-section">Management Tools</div>
-                <a href="<?php echo escape(route('household.create')); ?>" class="nav-link <?php echo (isset($active) && $active === 'add_household') ? 'active' : ''; ?>">Add Household</a>
-                <a href="<?php echo escape(route('household.list')); ?>" class="nav-link <?php echo (isset($active) && $active === 'list_household') ? 'active' : ''; ?>">Households</a>
+                <a href="<?php echo escape(route('household.create')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'add_household') ? 'active' : ''; ?>"><i class="bi bi-house-add"></i><span>Add Household</span></a>
+                <a href="<?php echo escape(route('household.list')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'list_household') ? 'active' : ''; ?>"><i class="bi bi-card-list"></i><span>Households</span></a>
+                <a href="<?php echo escape(route('residents.index')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'residents') ? 'active' : ''; ?>"><i class="bi bi-people"></i><span>Residents</span></a>
             </nav>
         </aside>
 
@@ -50,5 +53,6 @@
             <?php if (isset($content)) { echo $content; } ?>
         </main>
     </div>
+    <script src="<?php echo escape(url('assets/js/swal2/sweetalert2.min.js')); ?>"></script>
 </body>
 </html>
