@@ -46,6 +46,10 @@ function show_val($v, $fallback = '-')
 ?>
 
 <?php $householdId = isset($h['household_id']) ? $h['household_id'] : (isset($h['id']) ? $h['id'] : 0); ?>
+<?php
+$scorecard = isset($scorecard) && is_array($scorecard) ? $scorecard : array('score' => 0, 'label' => 'Unknown', 'color' => '#6c757d', 'items' => array());
+$followups = isset($followups) && is_array($followups) ? $followups : array();
+?>
 <?php if (!empty($message)): ?>
     <script>document.addEventListener('DOMContentLoaded', function(){ if(window.Swal){Swal.fire({icon: <?php echo json_encode(($messageType==='success')?'success':'error'); ?>, title: <?php echo json_encode(($messageType==='success')?'Success':'Notice'); ?>, text: <?php echo json_encode($message); ?>, confirmButtonColor:'#800020'});} });</script>
 <?php endif; ?>
@@ -55,8 +59,10 @@ function show_val($v, $fallback = '-')
         <h1 class="h2 fw-bold mb-1 mt-1">Household <?php echo escape(show_val($hhNo, '')); ?></h1>
         <div class="text-muted">Husband: <?php echo escape(show_val($husband, 'N/A')); ?></div>
     </div>
-    <div class="d-flex gap-2 align-items-center">
+    <div class="d-flex gap-2 align-items-center flex-wrap">
         <?php if ($status !== ''): ?><span class="badge text-bg-secondary fs-6"><?php echo escape($status); ?></span><?php endif; ?>
+        <a href="<?php echo escape(route('followups.create') . '?household_id=' . urlencode((string)$householdId)); ?>" class="btn btn-sm btn-outline-success">Follow-up</a>
+        <a href="<?php echo escape(route('certificates.create') . '?household_id=' . urlencode((string)$householdId)); ?>" class="btn btn-sm btn-outline-dark">Issue Cert</a>
         <a href="<?php echo escape(route('household.print', array($householdId))); ?>" target="_blank" class="btn btn-sm btn-outline-secondary">Print</a>
         <a href="<?php echo escape(route('household.edit', array($householdId))); ?>" class="btn btn-sm btn-outline-primary">Edit</a>
         <form method="post" action="<?php echo escape(route('household.destroy', array($householdId))); ?>" class="d-inline" onsubmit="return confirm('Delete this household and all related records?');">
@@ -274,6 +280,87 @@ function show_val($v, $fallback = '-')
                 <?php endif; ?>
             </div>
         </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span>Health &amp; Welfare Scorecard</span>
+        <span class="badge" style="background-color:<?php echo escape(isset($scorecard['color']) ? $scorecard['color'] : '#6c757d'); ?>;"><?php echo escape(isset($scorecard['label']) ? $scorecard['label'] : ''); ?> (<?php echo escape(isset($scorecard['score']) ? $scorecard['score'] : 0); ?>/100)</span>
+    </div>
+    <div class="card-body">
+        <div class="progress mb-3" style="height:10px;">
+            <div class="progress-bar" role="progressbar" style="width: <?php echo escape(isset($scorecard['score']) ? (int)$scorecard['score'] : 0); ?>%; background-color:<?php echo escape(isset($scorecard['color']) ? $scorecard['color'] : '#6c757d'); ?>;" aria-valuenow="<?php echo escape(isset($scorecard['score']) ? (int)$scorecard['score'] : 0); ?>" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Indicator</th>
+                        <th style="width:120px;">Score</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ((isset($scorecard['items']) && is_array($scorecard['items']) ? $scorecard['items'] : array()) as $item): ?>
+                        <tr>
+                            <td><?php echo escape(isset($item['label']) ? $item['label'] : ''); ?></td>
+                            <td>
+                                <span class="<?php echo !empty($item['ok']) ? 'text-success' : 'text-danger'; ?> fw-semibold"><?php echo escape(isset($item['points']) ? $item['points'] : 0); ?></span>
+                                <span class="text-muted">/ <?php echo escape(isset($item['max']) ? $item['max'] : 0); ?></span>
+                            </td>
+                            <td class="text-muted"><?php echo escape(isset($item['note']) ? $item['note'] : ''); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span>Follow-up History</span>
+        <a class="small text-decoration-none" href="<?php echo escape(route('followups.create') . '?household_id=' . urlencode((string)$householdId)); ?>">Add follow-up</a>
+    </div>
+    <div class="card-body p-0">
+        <?php if (empty($followups)): ?>
+            <p class="text-muted mb-0 p-3">No follow-up records yet.</p>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Visit Date</th>
+                            <th>Next Visit</th>
+                            <th>Status</th>
+                            <th>Member</th>
+                            <th>Findings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($followups as $fu): ?>
+                            <?php
+                                $fuStatus = isset($fu['status']) ? $fu['status'] : 'Pending';
+                                $fuNext = isset($fu['next_visit_date']) ? trim((string)$fu['next_visit_date']) : '';
+                                $fuOverdue = ($fuStatus === 'Pending' && $fuNext !== '' && strtotime($fuNext) < strtotime(date('Y-m-d')));
+                                $fuBadge = 'text-bg-warning';
+                                $fuLabel = $fuStatus;
+                                if ($fuStatus === 'Done') { $fuBadge = 'text-bg-success'; }
+                                elseif ($fuOverdue) { $fuBadge = 'text-bg-danger'; $fuLabel = 'Overdue'; }
+                            ?>
+                            <tr>
+                                <td class="ps-3"><?php echo escape(isset($fu['visit_date']) ? $fu['visit_date'] : ''); ?></td>
+                                <td><?php echo escape($fuNext !== '' ? $fuNext : '-'); ?></td>
+                                <td><span class="badge <?php echo $fuBadge; ?>"><?php echo escape($fuLabel); ?></span></td>
+                                <td><?php echo escape(isset($fu['member_name']) && $fu['member_name'] !== '' ? $fu['member_name'] : 'Whole household'); ?></td>
+                                <td><?php echo escape(isset($fu['findings']) ? $fu['findings'] : ''); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 

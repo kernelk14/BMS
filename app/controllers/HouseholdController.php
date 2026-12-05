@@ -45,9 +45,14 @@ class HouseholdController extends AppController
 
         $result = model('Household')->saveFromRequest($form);
         if (is_array($result) && !empty($result['ok'])) {
+            $newId = isset($result['id']) ? (int)$result['id'] : 0;
+            if ($newId > 0) {
+                model('Case')->generateFromAlerts($newId);
+                model('Risk')->snapshotCurrentRisks();
+            }
             session()->flash('message', 'Household details saved successfully.');
             session()->flash('messageType', 'success');
-            redirect(route('household.show', array(isset($result['id']) ? $result['id'] : '')));
+            redirect(route('household.show', array($newId)));
             return;
         }
         $msg = (is_array($result) && isset($result['message'])) ? $result['message'] : 'Could not save the household.';
@@ -97,11 +102,16 @@ class HouseholdController extends AppController
         $household = model('Household')->getHousehold($id);
         if (!$household) { abort(404); return; }
 
+        $scorecard = model('Alert')->getHouseholdScorecard($id);
+        $followups = model('Followup')->forHousehold($id, 10);
+
         $data = array(
             'title' => 'Household Details | Barangay Management System',
             'username' => session_get('uname', 'USER'),
             'active' => 'list_household',
             'household' => $household,
+            'scorecard' => $scorecard,
+            'followups' => $followups,
             'message' => session()->getFlash('message', ''),
             'messageType' => session()->getFlash('messageType', 'success'),
         );
@@ -159,6 +169,8 @@ class HouseholdController extends AppController
 
         $result = model('Household')->updateFromRequest($id, $form);
         if (is_array($result) && !empty($result['ok'])) {
+            model('Case')->generateFromAlerts($id);
+            model('Risk')->snapshotCurrentRisks();
             session()->flash('message', 'Household updated successfully.');
             session()->flash('messageType', 'success');
             redirect(route('household.show', array($id)));
@@ -195,9 +207,11 @@ class HouseholdController extends AppController
         $id = (int)$id;
         $household = model('Household')->getHousehold($id);
         if (!$household) { abort(404); return; }
+        $scorecard = model('Alert')->getHouseholdScorecard($id);
         $data = array(
             'title' => 'Household Print',
             'household' => $household,
+            'scorecard' => $scorecard,
         );
         view('household/print', $data);
     }

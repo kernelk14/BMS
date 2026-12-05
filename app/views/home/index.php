@@ -23,6 +23,12 @@ $records = array(
     array('label' => 'Deaths', 'value' => isset($totals['deaths']) ? $totals['deaths'] : 0, 'icon' => 'bi-file-medical', 'color' => '#6c757d'),
 );
 
+$alertSummary = isset($alertSummary) && is_array($alertSummary) ? $alertSummary : array('total' => 0, 'high' => 0, 'medium' => 0, 'low' => 0);
+$followupSummary = isset($followupSummary) && is_array($followupSummary) ? $followupSummary : array('pending' => 0, 'overdue' => 0, 'done' => 0);
+$riskSummary = isset($riskSummary) && is_array($riskSummary) ? $riskSummary : array('households' => 0, 'high' => 0, 'medium' => 0, 'low' => 0, 'rising' => 0);
+$caseSummary = isset($caseSummary) && is_array($caseSummary) ? $caseSummary : array('open' => 0, 'in_progress' => 0, 'closed' => 0, 'overdue' => 0);
+$qualitySummary = isset($qualitySummary) && is_array($qualitySummary) ? $qualitySummary : array('open' => 0, 'high' => 0, 'resolved' => 0);
+
 $breakdowns = array(
     array('title' => 'House status', 'key' => 'house_status', 'bar' => '#800020'),
     array('title' => 'Dwelling type', 'key' => 'dwelling_type', 'bar' => '#2b6da8'),
@@ -36,10 +42,6 @@ $breakdowns = array(
     <div>
         <h1 class="h3 fw-semibold mb-1">Dashboard</h1>
         <p class="text-muted mb-0">Barangay overview <span class="mx-1">&middot;</span> <?php echo escape(date('F j, Y')); ?></p>
-    </div>
-    <div class="d-flex gap-2">
-        <a href="<?php echo escape(route('household.list')); ?>" class="btn btn-outline-secondary btn-sm">View households</a>
-        <a href="<?php echo escape(route('household.create')); ?>" class="btn btn-sm text-white" style="background-color:#800020;border-color:#800020;">Add household</a>
     </div>
 </div>
 
@@ -154,6 +156,35 @@ $breakdowns = array(
             </div>
         </div>
 
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Risk &amp; care workflow</span>
+                <a href="<?php echo escape(route('alerts.index')); ?>" class="small text-decoration-none">Open</a>
+            </div>
+            <div class="list-group list-group-flush">
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <span class="small"><i class="bi bi-graph-up-arrow me-2 text-danger"></i>High-risk households</span>
+                    <span class="badge text-bg-danger"><?php echo escape(isset($riskSummary['high']) ? $riskSummary['high'] : 0); ?></span>
+                </div>
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <span class="small"><i class="bi bi-arrow-up-right-circle me-2 text-warning"></i>Rising risk trends</span>
+                    <span class="fw-semibold"><?php echo escape(isset($riskSummary['rising']) ? $riskSummary['rising'] : 0); ?></span>
+                </div>
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <span class="small"><i class="bi bi-kanban me-2" style="color:#800020;"></i>Open care cases</span>
+                    <span class="fw-semibold"><?php echo escape(isset($caseSummary['open']) ? $caseSummary['open'] : 0); ?></span>
+                </div>
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <span class="small"><i class="bi bi-calendar-x me-2 text-danger"></i>Overdue cases/follow-ups</span>
+                    <span class="fw-semibold"><?php echo escape((isset($caseSummary['overdue']) ? (int)$caseSummary['overdue'] : 0) + (isset($followupSummary['overdue']) ? (int)$followupSummary['overdue'] : 0)); ?></span>
+                </div>
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <span class="small"><i class="bi bi-shield-exclamation me-2 text-danger"></i>Data quality issues (open)</span>
+                    <span class="fw-semibold"><?php echo escape(isset($qualitySummary['open']) ? $qualitySummary['open'] : 0); ?></span>
+                </div>
+            </div>
+        </div>
+
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white py-3">
                 <span class="fw-semibold">Quick actions</span>
@@ -165,6 +196,26 @@ $breakdowns = array(
                 </a>
                 <a href="<?php echo escape(route('household.list')); ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
                     <span><i class="bi bi-card-list me-2" style="color:#800020;"></i>View households</span>
+                    <i class="bi bi-chevron-right small text-muted"></i>
+                </a>
+                <a href="<?php echo escape(route('alerts.index')); ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                    <span><i class="bi bi-exclamation-triangle me-2" style="color:#800020;"></i>Review alerts</span>
+                    <i class="bi bi-chevron-right small text-muted"></i>
+                </a>
+                <a href="<?php echo escape(route('followups.create')); ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                    <span><i class="bi bi-calendar-plus me-2" style="color:#800020;"></i>Log follow-up</span>
+                    <i class="bi bi-chevron-right small text-muted"></i>
+                </a>
+                <a href="<?php echo escape(route('certificates.create')); ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                    <span><i class="bi bi-file-earmark-plus me-2" style="color:#800020;"></i>Issue certificate</span>
+                    <i class="bi bi-chevron-right small text-muted"></i>
+                </a>
+                <a href="<?php echo escape(route('cases.index')); ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                    <span><i class="bi bi-kanban me-2" style="color:#800020;"></i>Manage care cases</span>
+                    <i class="bi bi-chevron-right small text-muted"></i>
+                </a>
+                <a href="<?php echo escape(route('quality.index')); ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                    <span><i class="bi bi-shield-check me-2" style="color:#800020;"></i>Run data quality scan</span>
                     <i class="bi bi-chevron-right small text-muted"></i>
                 </a>
             </div>

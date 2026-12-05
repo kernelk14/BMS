@@ -46,6 +46,13 @@
                 <a href="<?php echo escape(route('household.create')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'add_household') ? 'active' : ''; ?>"><i class="bi bi-house-add"></i><span>Add Household</span></a>
                 <a href="<?php echo escape(route('household.list')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'list_household') ? 'active' : ''; ?>"><i class="bi bi-card-list"></i><span>Households</span></a>
                 <a href="<?php echo escape(route('residents.index')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'residents') ? 'active' : ''; ?>"><i class="bi bi-people"></i><span>Residents</span></a>
+
+                <div class="nav-section">Services</div>
+                <a href="<?php echo escape(route('alerts.index')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'alerts') ? 'active' : ''; ?>"><i class="bi bi-exclamation-triangle"></i><span>At-Risk Alerts</span></a>
+                <a href="<?php echo escape(route('followups.index')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'followups') ? 'active' : ''; ?>"><i class="bi bi-calendar-check"></i><span>Follow-ups</span></a>
+                <a href="<?php echo escape(route('certificates.index')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'certificates') ? 'active' : ''; ?>"><i class="bi bi-file-earmark-text"></i><span>Certificates</span></a>
+                <a href="<?php echo escape(route('cases.index')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'cases') ? 'active' : ''; ?>"><i class="bi bi-kanban"></i><span>Care Cases</span></a>
+                <a href="<?php echo escape(route('quality.index')); ?>" class="nav-link d-flex align-items-center gap-2 <?php echo (isset($active) && $active === 'quality') ? 'active' : ''; ?>"><i class="bi bi-shield-check"></i><span>Data Quality</span></a>
             </nav>
         </aside>
 

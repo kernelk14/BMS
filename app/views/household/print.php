@@ -92,6 +92,22 @@ $fpList = array(); foreach ($food as $fd) { $fpList[] = isset($fd['production_ty
         <?php endforeach; ?>
     <?php endif; ?>
 
+    <h2>Health &amp; Welfare Scorecard</h2>
+    <?php $scorecard = isset($scorecard) && is_array($scorecard) ? $scorecard : array('score' => 0, 'label' => 'Unknown', 'items' => array()); ?>
+    <p><strong>Score:</strong> <?php echo htmlspecialchars((isset($scorecard['score']) ? $scorecard['score'] : 0) . '/100 (' . (isset($scorecard['label']) ? $scorecard['label'] : '') . ')', ENT_QUOTES, 'UTF-8'); ?></p>
+    <table>
+        <thead><tr><th>Indicator</th><th>Score</th><th>Note</th></tr></thead>
+        <tbody>
+            <?php foreach ((isset($scorecard['items']) && is_array($scorecard['items']) ? $scorecard['items'] : array()) as $item): ?>
+                <tr>
+                    <td><?php echo htmlspecialchars(isset($item['label']) ? $item['label'] : '', ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars((isset($item['points']) ? $item['points'] : 0) . '/' . (isset($item['max']) ? $item['max'] : 0), ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars(isset($item['note']) ? $item['note'] : '', ENT_QUOTES, 'UTF-8'); ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+
     <h2>Hospitalizations</h2>
     <?php if (empty($hosp)): ?><p class="muted">No records.</p><?php else: ?>
     <table><thead><tr><th>Date</th><th>Reason</th></tr></thead><tbody>
